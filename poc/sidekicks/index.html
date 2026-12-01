@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sidekick Studio</title>
+<style>
+  :root {
+    --bg: #F7F3EE; --panel: #FFFFFF; --ink: #24201D; --muted: #76695F; --line: #E8DFD6;
+    --chip: #F1EBE4; --accent: #E9762B; --focus: #2F6FEB; --stage: #FBF7F2;
+    --sk-bubble-bg: #FFFFFF; --sk-bubble-ink: #24201D; --sk-bubble-line: #E3D8CE;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1B1816; --panel: #262120; --ink: #F3ECE6; --muted: #B0A297; --line: #3A322E;
+      --chip: #312A27; --accent: #F59A55; --stage: #2D2724;
+      --sk-bubble-bg: #423934; --sk-bubble-ink: #F7F0EA; --sk-bubble-line: #564B45;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1B1816; --panel: #262120; --ink: #F3ECE6; --muted: #B0A297; --line: #3A322E;
+    --chip: #312A27; --accent: #F59A55; --stage: #2D2724;
+    --sk-bubble-bg: #423934; --sk-bubble-ink: #F7F0EA; --sk-bubble-line: #564B45;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 56px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 14px; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 20px; max-width: 72ch; }
+  .sub a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 760px) { .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pick { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px;
+    display: flex; gap: 10px; align-items: center; cursor: pointer; text-align: left; }
+  .pick[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  .pick .thumb { width: 64px; height: 64px; flex: none; border-radius: 12px; background: var(--stage);
+    display: grid; place-items: center; overflow: hidden; }
+  .pick .thumb svg { width: 60px; height: 60px; }
+  .pick b { display: block; font-size: 14px; }
+  .pick span { color: var(--muted); font-size: 12px; }
+
+  .wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
+
+  .stage { background: var(--stage); border-radius: 14px; height: 380px; display: grid; place-items: center; padding: 44px 12px 12px; }
+  .stage svg { width: 100%; height: 100%; max-height: 324px; overflow: visible; }
+  .trait { color: var(--muted); margin: 12px 2px 14px; }
+  .states { display: flex; flex-wrap: wrap; gap: 8px; }
+  .states button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+  .states button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .note { margin: 12px 2px 0; min-height: 2.9em; }
+  .note b { text-transform: capitalize; }
+
+  aside { display: flex; flex-direction: column; gap: 20px; }
+  fieldset { border: 0; margin: 0 0 14px; padding: 0; }
+  legend { font-weight: 600; font-size: 13px; margin-bottom: 8px; padding: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg input, .swatches input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 14px; }
+  .seg input:checked + label { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .seg input:focus-visible + label, .swatches input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .swatches label { width: 28px; height: 28px; border-radius: 50%; background: var(--c); cursor: pointer;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.1); }
+  .swatches input:checked + label { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
+  .swatches.off { opacity: .4; }
+  .textopt { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; width: 100%; max-width: 220px; }
+  .textopt.off { opacity: .4; }
+  .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .composer { display: flex; gap: 8px; }
+  .composer input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; }
+  .composer button { border: 0; border-radius: 999px; padding: 9px 14px; cursor: pointer; font-weight: 600; }
+  #send { background: var(--accent); color: #fff; }
+  #stop { background: var(--chip); }
+  #stop:disabled, #send:disabled { opacity: .45; cursor: default; }
+  .status { color: var(--muted); font-size: 13px; margin: 10px 2px 0; min-height: 1.4em; }
+  .hint { color: var(--muted); font-size: 12px; margin: 8px 2px 0; }
+
+  /* task flows table */
+  .flows { margin-top: 20px; }
+  .flows p { color: var(--muted); margin: -4px 0 12px; font-size: 13px; }
+  .tbl { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+  th, td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; border-top: 0; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .chip { background: var(--chip); border-radius: 999px; padding: 2px 8px; font-size: 12px; white-space: nowrap; }
+  .chip.opt { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+  .arrow { color: var(--muted); font-size: 11px; }
+  .say { color: var(--muted); }
+  .say q { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sidekick Studio</h1>
+  <p class="sub">Four sidekicks for your workspace. Each one idles like its reference, has five more states built from its personality, and talks in its own voice. Try a state, dress it up, or send a message to run a simulated task. See them all at once in the <a href="gallery.html">Gallery</a>.</p>
+
+  <div class="picker" id="picker" role="radiogroup" aria-label="Choose your sidekick"></div>
+
+  <div class="wrap">
+    <section class="card" aria-labelledby="stageTitle">
+      <h2 id="stageTitle" class="sr">Preview</h2>
+      <div class="stage" id="stage" role="img"></div>
+      <p class="trait" id="trait"></p>
+      <div class="states" id="states" role="group" aria-label="Preview a state"></div>
+      <p class="note" id="note" aria-live="polite"></p>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2>Try it</h2>
+        <fieldset>
+          <legend>Task type</legend>
+          <div class="row seg" id="taskSeg"></div>
+        </fieldset>
+        <form class="composer" id="composer">
+          <label for="prompt" class="sr">Message</label>
+          <input id="prompt" placeholder="e.g. Draw a logo for my café" autocomplete="off" />
+          <button id="send" type="submit">Send</button>
+          <button id="stop" type="button" disabled>Stop</button>
+        </form>
+        <p class="status" id="status" aria-live="polite"></p>
+        <p class="hint">Typing triggers <em>noticed</em>. Send runs a <strong>simulated</strong> task (no real work happens) through that task’s flow below. Stop interrupts it. <em>Auto</em> picks the task from your words.</p>
+      </section>
+      <section class="card">
+        <h2 id="custTitle">Customise</h2>
+        <div id="options"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card flows" aria-labelledby="flowsTitle">
+    <h2 id="flowsTitle">Task flows</h2>
+    <p>Which states the sidekick goes through for each task, where it goes, and what <span id="flowsWho"></span> says. Every flow starts with <em>noticed</em> while you type and can end early in <em>interrupted</em> if you press Stop. In the real app each step ends on a real event, such as the response finishing.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Task</th><th>States</th><th>Where it goes</th><th>Says while working → when done</th></tr></thead>
+      <tbody id="flowRows"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script src="engine.js"></script>
+<script src="tasks.js"></script>
+<script src="bear.js"></script>
+<script src="dino.js"></script>
+<script src="cat.js"></script>
+<script src="dog.js"></script>
+<script>
+(() => {
+  const S = window.Sidekick;
+  const $ = id => document.getElementById(id);
+  const KEY = 'sidekick.studio.v1';
+  const BUBBLE_MS = { noticed: 1800, moving: 2400, working: 2800, complete: 2200, interrupted: 1800, idle: 2200 };
+
+  // ---------- persistence ----------
+  let saved = { selected: 'bear', configs: {} };
+  try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (_) {} };
+  const cfgOf = id => S.withDefaults(S.characters[id], saved.configs[id]);
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('t') !== null) S.freezeAt = +qs.get('t');
+  if (qs.get('char') && S.characters[qs.get('char')]) saved.selected = qs.get('char');
+  if (!S.characters[saved.selected]) saved.selected = 'bear';
+
+  // ---------- picker with live idle thumbnails ----------
+  const thumbs = {};
+  S.order.forEach(id => {
+    const def = S.characters[id];
+    const b = document.createElement('button');
+    b.className = 'pick'; b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = id;
+    b.innerHTML = `<div class="thumb"></div><div><b>${def.name}</b><span>${def.species}</span></div>`;
+    b.addEventListener('click', () => select(id));
+    b.addEventListener('keydown', e => {
+      const i = S.order.indexOf(id);
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const next = S.order[(i + d + S.order.length) % S.order.length];
+      select(next); $('picker').querySelector(`[data-id="${next}"]`).focus();
+    });
+    $('picker').appendChild(b);
+    thumbs[id] = new S.Avatar(b.querySelector('.thumb'), def, cfgOf(id));
+  });
+
+  // ---------- state preview buttons ----------
+  S.STATES.forEach(s => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = s[0].toUpperCase() + s.slice(1); b.dataset.state = s;
+    b.addEventListener('click', () => {
+      cancelTask();
+      avatar.setState(s);
+      if (s === 'idle') avatar.say(S.line(avatar.def, 'idle'), BUBBLE_MS.idle);   // idle only talks when asked
+    });
+    $('states').appendChild(b);
+  });
+
+  let avatar = null, currentTask = null;
+
+  // every real state change gets a line in the character's voice (idle stays quiet)
+  function onState(s) {
+    const def = avatar.def;
+    [...$('states').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === s)));
+    $('note').innerHTML = `<b>${s}</b>: ${def.notes[s]}`;
+    $('stage').setAttribute('aria-label', `${def.name} the ${def.species.toLowerCase()}, ${s}`);
+    if (s === 'idle') avatar.say(null);
+    else avatar.say(S.line(def, s, currentTask || 'default'), BUBBLE_MS[s]);
+  }
+
+  function select(id) {
+    saved.selected = id; save();
+    cancelTask();
+    [...$('picker').children].forEach(b => {
+      const on = b.dataset.id === id;
+      b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+    });
+    const def = S.characters[id];
+    if (avatar) avatar.destroy();
+    avatar = new S.Avatar($('stage'), def, cfgOf(id));
+    avatar.onState = onState;
+    onState('idle');
+    $('trait').textContent = def.trait;
+    $('custTitle').textContent = `Customise ${def.name}`;
+    buildOptions(def);
+    buildFlows(def);
+  }
+
+  // ---------- customisation controls (generated from each character's options) ----------
+  function buildOptions(def) {
+    const box = $('options'); box.innerHTML = '';
+    const cfg = cfgOf(def.id);
+    const update = (key, val) => {
+      saved.configs[def.id] = { ...cfgOf(def.id), [key]: val }; save();
+      const c = cfgOf(def.id);
+      avatar.setConfig(c); thumbs[def.id].setConfig(c);
+      box.querySelectorAll('[data-depends]').forEach(el => el.classList.toggle('off', !c[el.dataset.depends]));
+    };
+    const toggles = def.options.filter(o => o.type === 'toggle');
+    def.options.filter(o => o.type !== 'toggle').forEach(o => {
+      const fs = document.createElement('fieldset');
+      fs.innerHTML = `<legend>${o.label}</legend>`;
+      if (o.type === 'text') {
+        const inp = Object.assign(document.createElement('input'), { type: 'text', value: cfg[o.key] || '', maxLength: o.maxLength || 20, className: 'textopt' });
+        inp.setAttribute('aria-label', o.label);
+        if (o.dependsOn) { inp.dataset.depends = o.dependsOn; inp.classList.toggle('off', !cfg[o.dependsOn]); }
+        let timer = 0;
+        inp.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => update(o.key, inp.value.trim()), 300); });
+        fs.appendChild(inp); box.appendChild(fs);
+        return;
+      }
+      const row = document.createElement('div');
+      const swatch = o.type === 'color' || o.type === 'palette';
+      row.className = 'row ' + (swatch ? 'swatches' : 'seg');
+      if (o.dependsOn) { row.dataset.depends = o.dependsOn; row.classList.toggle('off', !cfg[o.dependsOn]); }
+      Object.entries(o.choices).forEach(([k, v], i) => {
+        const val = o.type === 'color' ? v : k, text = o.type === 'color' ? k : o.type === 'palette' ? v.label : v;
+        const id = `${def.id}-${o.key}-${i}`;
+        const inp = Object.assign(document.createElement('input'), { type: 'radio', name: `${def.id}-${o.key}`, id, value: val, checked: cfg[o.key] === val });
+        const lab = document.createElement('label'); lab.htmlFor = id;
+        if (swatch) { lab.style.setProperty('--c', o.type === 'palette' ? `linear-gradient(135deg, ${v.fur} 0 52%, ${v.yarn} 52% 76%, ${v.patch} 76%)` : val); lab.title = text; lab.innerHTML = `<span class="sr">${text}</span>`; }
+        else lab.textContent = text;
+        inp.addEventListener('change', () => update(o.key, val));
+        row.append(inp, lab);
+      });
+      fs.appendChild(row); box.appendChild(fs);
+    });
+    if (toggles.length) {
+      const fs = document.createElement('fieldset');
+      fs.innerHTML = `<legend>Accessories</legend>`;
+      const row = document.createElement('div'); row.className = 'row'; row.style.gap = '18px';
+      toggles.forEach(o => {
+        const lab = document.createElement('label'); lab.className = 'check';
+        const inp = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !!cfg[o.key] });
+        inp.addEventListener('change', () => update(o.key, inp.checked));
+        lab.append(inp, document.createTextNode(o.label));
+        row.appendChild(lab);
+      });
+      fs.appendChild(row); box.appendChild(fs);
+    }
+  }
+
+  // ---------- task flows table (in the selected character's voice) ----------
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const firstLine = (def, key, task) => {
+    let e = def.lines[key]; if (!Array.isArray(e)) e = e[task] || e.default; return e[0];
+  };
+  function buildFlows(def) {
+    $('flowsWho').textContent = def.name;
+    $('flowRows').innerHTML = Object.entries(S.tasks).map(([id, t]) => {
+      const steps = t.flow.map(([st, , sayKey]) => sayKey && st === 'idle' ? 'idle (quiet “done”)' : st);
+      const chips = ['noticed', ...steps].map(s => `<span class="chip">${s}</span>`).join('<span class="arrow">→</span>')
+        + `<span class="chip opt">or interrupted</span>`;
+      return `<tr><td>${t.label}</td><td><div class="chips">${chips}</div></td><td>${esc(t.where)}</td>
+        <td class="say"><q>${esc(firstLine(def, 'working', id))}</q> → <q>${esc(firstLine(def, 'complete', id))}</q></td></tr>`;
+    }).join('');
+  }
+
+  // ---------- task picker ----------
+  let taskChoice = 'auto';
+  const seg = $('taskSeg');
+  [['auto', 'Auto'], ...Object.entries(S.tasks).map(([k, t]) => [k, t.label])].forEach(([k, label], i) => {
+    const inp = Object.assign(document.createElement('input'), { type: 'radio', name: 'task', id: `task-${k}`, value: k, checked: i === 0 });
+    const lab = document.createElement('label'); lab.htmlFor = inp.id; lab.textContent = label;
+    inp.addEventListener('change', () => (taskChoice = k));
+    seg.append(inp, lab);
+  });
+
+  // ---------- Try it: real input events drive the states; the task itself is simulated ----------
+  let timers = [], running = false, typingTimer = 0;
+  const status = t => ($('status').textContent = t);
+  function cancelTask() {
+    timers.forEach(clearTimeout); timers = []; running = false; currentTask = null;
+    $('stop').disabled = true; $('send').disabled = false; status('');
+  }
+  $('prompt').addEventListener('input', () => {
+    if (running) return;
+    clearTimeout(typingTimer);
+    if ($('prompt').value.trim()) {
+      if (avatar.state === 'idle' || avatar.state === 'noticed') avatar.setState('noticed');
+      typingTimer = setTimeout(() => { if (!running && avatar.state === 'noticed') avatar.setState('idle'); }, 1800);
+    } else if (avatar.state === 'noticed') avatar.setState('idle');
+  });
+  $('composer').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = $('prompt').value.trim();
+    if (running || !text) return;
+    clearTimeout(typingTimer);
+    $('prompt').value = '';
+    const task = taskChoice === 'auto' ? S.detectTask(text) : taskChoice;
+    const t = S.tasks[task];
+    currentTask = task; running = true;
+    $('stop').disabled = false; $('send').disabled = true;
+    let at = 0;
+    t.flow.forEach(([state, ms, sayKey], i) => {
+      timers.push(setTimeout(() => {
+        avatar.setState(state);
+        if (sayKey) avatar.say(S.line(avatar.def, sayKey, task), BUBBLE_MS[sayKey]);
+        const last = i === t.flow.length - 1;
+        status(last ? `Simulated ${t.label.toLowerCase()} task finished.` : `Simulated ${t.label.toLowerCase()} task: ${state}…`);
+        if (last) { running = false; currentTask = null; timers = []; $('stop').disabled = true; $('send').disabled = false; }
+      }, at));
+      at += ms;
+    });
+  });
+  $('stop').addEventListener('click', () => {
+    if (!running) return;
+    const task = currentTask;
+    cancelTask();
+    currentTask = task;               // keep context for the interrupted line
+    avatar.setState('interrupted');
+    currentTask = null;
+    status('Stopped.');
+  });
+
+  select(saved.selected);
+  if (qs.get('state')) avatar.setState(qs.get('state'));
+})();
+</script>
+</body>
+</html>

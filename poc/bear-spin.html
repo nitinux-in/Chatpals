@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bear Spin Test</title>
+<style>
+  :root {
+    --bg: #FBF1EA;
+    --panel: #FFFFFF;
+    --ink: #2A211D;
+    --muted: #7A6A61;
+    --line: #EADBD0;
+    --accent: #E9762B;
+    --focus: #2F6FEB;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1E1916; --panel: #2A2320; --ink: #F5ECE6; --muted: #B3A398; --line: #3E342F; --accent: #F59A55;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1E1916; --panel: #2A2320; --ink: #F5ECE6; --muted: #B3A398; --line: #3E342F; --accent: #F59A55;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+
+  .stage {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+    padding: 12px; display: flex; flex-direction: column; align-items: center;
+    touch-action: pan-y; user-select: none; cursor: grab; outline: none;
+  }
+  .stage:active { cursor: grabbing; }
+  .stage:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+  .stage svg { width: 100%; max-width: 380px; height: auto; display: block; overflow: visible; }
+  .readout { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend, .label { font-weight: 600; font-size: 13px; margin-bottom: 8px; padding: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .seg label {
+    font: inherit; border: 1px solid var(--line); background: transparent; color: var(--ink);
+    border-radius: 999px; padding: 7px 14px; cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:focus-visible, input:focus-visible + label, input[type=range]:focus-visible, input[type=checkbox]:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+  .seg input, .swatches input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg input:checked + label { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .swatches label {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--c); cursor: pointer;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.08); display: inline-block;
+  }
+  .swatches input:checked + label { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
+  .check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .note { color: var(--muted); font-size: 13px; margin: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* ---------- Bear appearance (colours come from CSS vars set on the svg) ---------- */
+  #bear {
+    --fur: #F5883A; --cream: #FFF5EC; --ink-dark: #2B1A17; --hat: #5DBB63;
+    --fur-dark: color-mix(in oklab, var(--fur) 76%, black);
+    --fur-light: color-mix(in oklab, var(--fur) 82%, white);
+    --hat-dark: color-mix(in oklab, var(--hat) 75%, black);
+    --hat-light: color-mix(in oklab, var(--hat) 80%, white);
+  }
+  .fur { fill: var(--fur); }
+  .fur-dark { fill: var(--fur-dark); }
+  .cream { fill: var(--cream); }
+  .dark { fill: var(--ink-dark); }
+  .stroke-dark { stroke: var(--ink-dark); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .s-fur-light { stop-color: var(--fur-light); }
+  .s-fur { stop-color: var(--fur); }
+  .s-fur-dark { stop-color: var(--fur-dark); }
+  .hat { fill: var(--hat); } .hat-dark { fill: var(--hat-dark); } .hat-light { fill: var(--hat-light); }
+  .rib { stroke: var(--hat-dark); stroke-width: 3; stroke-linecap: round; }
+
+  /* expressions */
+  #bear [class*="e-"], #bear [class*="m-"] { display: none; }
+  #bear[data-face="smile"] .e-dot, #bear[data-face="smile"] .m-smile,
+  #bear[data-face="joy"] .e-joy, #bear[data-face="joy"] .m-open,
+  #bear[data-face="wow"] .e-wow, #bear[data-face="wow"] .m-o,
+  #bear[data-face="sleepy"] .e-sleep, #bear[data-face="sleepy"] .m-smile { display: inline; }
+  #bear[data-hat="false"] #hat { display: none; }
+  #bear[data-glasses="false"] #glasses { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sidekick: bear spin test</h1>
+  <p class="sub">An SVG bear with a fake 3D turn. The body outline stays fixed while the face, belly, ears, arms and hat slide across it according to the spin angle. No WebGL, no libraries.</p>
+
+  <div class="wrap">
+    <div class="stage" id="stage" tabindex="0" role="img"
+         aria-label="Your sidekick bear. Drag or use the left and right arrow keys to turn it. Press Space to spin, Home to face front.">
+      <svg id="bear" viewBox="0 0 400 480" data-face="smile" data-hat="true" data-glasses="false" aria-hidden="true">
+        <defs>
+          <radialGradient id="furGrad" cx="38%" cy="30%" r="80%">
+            <stop offset="0" class="s-fur-light" />
+            <stop offset=".55" class="s-fur" />
+            <stop offset="1" class="s-fur-dark" />
+          </radialGradient>
+          <clipPath id="bodyClip"><path id="bodyClipPath" /></clipPath>
+        </defs>
+
+        <ellipse id="shadow" cx="200" cy="454" rx="112" ry="11" fill="rgba(90,45,20,.14)" />
+
+        <g id="rig">
+          <!-- protrusions currently facing away (drawn behind the body) -->
+          <g id="layer-back"></g>
+
+          <g id="legs">
+            <g id="legL"><rect x="-33" y="0" width="66" height="82" rx="30" class="fur" />
+              <g class="toes"><path class="stroke-dark" stroke-width="2.6" d="M-11 74v5M0 75v5M11 74v5" /></g></g>
+            <g id="legR"><rect x="-33" y="0" width="66" height="82" rx="30" class="fur" />
+              <g class="toes"><path class="stroke-dark" stroke-width="2.6" d="M-11 74v5M0 75v5M11 74v5" /></g></g>
+          </g>
+
+          <g id="ears">
+            <g id="earL"><circle r="23" class="fur" /><circle class="ear-in cream" r="9" cy="1" /></g>
+            <g id="earR"><circle r="23" class="fur" /><circle class="ear-in cream" r="9" cy="1" /></g>
+          </g>
+
+          <path id="body" fill="url(#furGrad)" />
+
+          <!-- surface paint: clipped to the body silhouette -->
+          <g clip-path="url(#bodyClip)">
+            <g id="belly"><ellipse rx="84" ry="76" class="cream" /><ellipse rx="84" ry="76" cy="6" fill="rgba(120,70,40,.07)" /></g>
+            <g id="eyeL">
+              <ellipse class="e-dot dark" rx="6" ry="7" />
+              <path class="e-joy stroke-dark" stroke-width="3.5" d="M-7 3Q0-7 7 3" />
+              <g class="e-wow"><circle r="9" class="dark" /><circle r="3" cx="-2.5" cy="-3" fill="#fff" /></g>
+              <path class="e-sleep stroke-dark" stroke-width="3.5" d="M-7 1Q0 5 7 1" />
+            </g>
+            <g id="eyeR">
+              <ellipse class="e-dot dark" rx="6" ry="7" />
+              <path class="e-joy stroke-dark" stroke-width="3.5" d="M-7 3Q0-7 7 3" />
+              <g class="e-wow"><circle r="9" class="dark" /><circle r="3" cx="-2.5" cy="-3" fill="#fff" /></g>
+              <path class="e-sleep stroke-dark" stroke-width="3.5" d="M-7 1Q0 5 7 1" />
+            </g>
+          </g>
+
+          <!-- protrusions currently facing the viewer -->
+          <g id="layer-front">
+            <g id="muzzle">
+              <ellipse rx="52" ry="43" cx="5" cy="8" class="fur-dark" opacity=".35" />
+              <ellipse rx="52" ry="43" class="cream" />
+              <ellipse rx="31" ry="21" cy="-11" class="dark" />
+              <ellipse rx="8" ry="4" cx="-10" cy="-19" fill="#fff" opacity=".3" />
+              <path class="m-smile stroke-dark" stroke-width="3" d="M-9 17Q0 24 9 17" />
+              <path class="m-open dark" d="M-12 13Q0 34 12 13Z" />
+              <ellipse class="m-o dark" cy="20" rx="6" ry="7" />
+            </g>
+            <g id="armL">
+              <ellipse cx="5" cy="58" rx="40" ry="62" class="fur-dark" opacity=".3" />
+              <ellipse cy="52" rx="40" ry="62" class="fur" />
+              <g class="claws"><path class="stroke-dark" stroke-width="2.6" d="M-12 100l2 6M-2 103l1 6M8 101l-1 6" /></g>
+            </g>
+            <g id="armR">
+              <ellipse cx="-5" cy="58" rx="40" ry="62" class="fur-dark" opacity=".3" />
+              <ellipse cy="52" rx="40" ry="62" class="fur" />
+              <g class="claws"><path class="stroke-dark" stroke-width="2.6" d="M-8 101l1 6M2 103l-1 6M12 100l-2 6" /></g>
+            </g>
+            <g id="tail"><circle r="18" class="fur" /><circle r="18" class="fur-dark" opacity=".2" cx="3" cy="3" /></g>
+            <g id="glasses">
+              <circle cx="-26" r="17" fill="rgba(255,255,255,.25)" class="stroke-dark" stroke-width="3.5" />
+              <circle cx="26" r="17" fill="rgba(255,255,255,.25)" class="stroke-dark" stroke-width="3.5" />
+              <path class="stroke-dark" stroke-width="3.5" d="M-9 -1Q0-6 9-1" />
+            </g>
+          </g>
+
+          <!-- the hat always sits on top of the head -->
+          <g id="hat">
+            <path d="M-38 0C-38-46 38-46 38 0Z" class="hat" />
+            <line class="rib" /><line class="rib" /><line class="rib" /><line class="rib" /><line class="rib" />
+            <rect x="-42" y="-9" width="84" height="15" rx="7.5" class="hat-dark" />
+            <circle cy="-46" r="11" class="hat-light" />
+          </g>
+        </g>
+      </svg>
+      <div class="readout" id="readout" aria-live="off">θ 0° · front</div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div class="label">Motion</div>
+        <div class="row">
+          <button class="primary" id="spinBtn">Spin</button>
+          <button id="rubBtn" aria-pressed="true">Rub belly</button>
+          <button id="frontBtn">Face front</button>
+        </div>
+      </div>
+      <div>
+        <label class="label" for="angle">Scrub the angle</label>
+        <input type="range" id="angle" min="0" max="359" value="0" />
+      </div>
+      <fieldset>
+        <legend>Fur colour</legend>
+        <div class="row swatches" id="furSwatches"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Expression</legend>
+        <div class="row seg" id="faceSeg"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Accessories</legend>
+        <div class="row" style="gap:16px">
+          <label class="check"><input type="checkbox" id="hatChk" /> Beanie</label>
+          <label class="check"><input type="checkbox" id="glassesChk" /> Glasses</label>
+        </div>
+        <div class="row swatches" id="hatSwatches" style="margin-top:10px"></div>
+      </fieldset>
+      <p class="note">Drag the bear (or tap it to spin). Arrow keys turn it, Space spins, Home faces front. Your choices are saved in this browser.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  const CX = 200;
+  const BODY = 'M200 108C266 108 291 160 296 220C301 280 321 330 319 368C317 400 286 410 200 410C114 410 83 400 81 368C79 330 99 280 104 220C109 160 134 108 200 108Z';
+
+  const svg = document.getElementById('bear');
+  const $ = id => document.getElementById(id);
+  $('body').setAttribute('d', BODY);
+  $('bodyClipPath').setAttribute('d', BODY);
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fade = c => clamp(c * 3, 0, 1);
+  const easeInOutCubic = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const easeOutCubic = p => 1 - Math.pow(1 - p, 3);
+  const f = n => n.toFixed(2);
+  const place = (g, x, y, sx) => g.setAttribute('transform', `translate(${f(x)} ${f(y)}) scale(${f(sx)} 1)`);
+
+  // ---------- Appearance rig: every part is (angle offset on the body, radius, height) ----------
+  const ears = [{ g: $('earL'), off: -0.85 }, { g: $('earR'), off: 0.85 }].map(e => ({ ...e, inner: e.g.querySelector('.ear-in') }));
+  // legs sit under the body (not on its surface): x = lx·cosθ, depth = −lx·sinθ
+  const legs = [{ g: $('legL'), lx: -50 }, { g: $('legR'), lx: 50 }].map(l => ({ ...l, toes: l.g.querySelector('.toes') }));
+  const eyes = [{ g: $('eyeL'), off: -0.3 }, { g: $('eyeR'), off: 0.3 }];
+  const belly = $('belly');
+  const hat = $('hat'), ribs = [...hat.querySelectorAll('.rib')];
+  const ribOffs = [-1.1, -0.55, 0, 0.55, 1.1];
+  const legsG = $('legs'), back = $('layer-back'), front = $('layer-front');
+  const parts = [
+    { g: $('muzzle'), off: 0, r: 98, y: 198, minS: 0.5 },
+    { g: $('armL'), off: -1.2, r: 104, y: 238, arm: -1 },
+    { g: $('armR'), off: 1.2, r: 104, y: 238, arm: 1 },
+    { g: $('tail'), off: Math.PI, r: 98, y: 360, minS: 0.6 },
+    { g: $('glasses'), off: 0, r: 90, y: 148, minS: 0.04 },
+  ];
+  parts.forEach(p => p.claws = p.g.querySelector('.claws'));
+
+  function order(parent, nodes) {
+    const kids = parent.children;
+    let same = kids.length === nodes.length;
+    for (let i = 0; same && i < nodes.length; i++) if (kids[i] !== nodes[i]) same = false;
+    if (!same) nodes.forEach(n => parent.appendChild(n));
+  }
+
+  function render(th, s) {
+    $('rig').setAttribute('transform',
+      `translate(0 ${f(s.hop)}) rotate(${f(s.lean)} 200 454) translate(200 454) scale(${f(s.sx)} ${f(s.sy)}) translate(-200 -454)`);
+    const sh = 1 + s.hop / 140;
+    $('shadow').setAttribute('rx', f(112 * sh));
+    $('shadow').setAttribute('opacity', f(clamp(sh, .4, 1)));
+
+    for (const e of ears) {
+      const a = th + e.off, c = Math.cos(a);
+      place(e.g, CX + Math.sin(a) * 66, 124, Math.max(Math.abs(c), 0.35));
+      e.inner.style.opacity = fade(c);
+    }
+
+    const lz = legs.map(l => {
+      place(l.g, CX + l.lx * Math.cos(th), 372, 1);
+      l.toes.style.opacity = fade(Math.cos(th));
+      return { g: l.g, z: -l.lx * Math.sin(th) };
+    }).sort((a, b) => a.z - b.z);
+    order(legsG, lz.map(o => o.g));
+
+    const cb = Math.cos(th);
+    belly.setAttribute('transform', `translate(${f(CX + Math.sin(th) * 100)} 318) scale(${f(Math.max(cb, 0.01))} ${f(1 + 0.03 * s.rub * Math.sin(s.ph * 2))})`);
+    belly.style.opacity = fade(cb);
+    for (const e of eyes) {
+      const a = th + e.off, c = Math.cos(a);
+      place(e.g, CX + Math.sin(a) * 86, 148, Math.max(Math.abs(c), 0.2));
+      e.g.style.opacity = fade(c);
+    }
+
+    place(hat, CX + Math.sin(th) * 20, 116, 1);
+    ribs.forEach((r, i) => {
+      const a = th + ribOffs[i], x = f(Math.sin(a) * 30);
+      r.setAttribute('x1', x); r.setAttribute('x2', x);
+      r.setAttribute('y1', -9); r.setAttribute('y2', f(-38 + Math.abs(Math.sin(a)) * 12));
+      r.style.opacity = fade(Math.cos(a));
+    });
+
+    const fr = [], bk = [];
+    for (const p of parts) {
+      const a = th + p.off, c = Math.cos(a), x = CX + Math.sin(a) * p.r;
+      if (p.arm) {
+        // rest pose: arm hangs, tilted inward
+        let ax = x, ay = p.y, rot = Math.sin(a) * 26, len = 1;
+        if (s.rub > 0) {
+          // rub pose: each paw circles over its half of the belly; paws are half a turn apart
+          // (one up, one down) but drift sideways together, like the reference
+          const t = s.ph + (p.arm > 0 ? Math.PI : 0);
+          const cx0 = CX + p.arm * 20, cy0 = 314;
+          const px = cx0 + p.arm * 28 * Math.cos(t), py = cy0 + 30 * Math.sin(t);
+          const shx = x + (px - cx0) * 0.35, shy = p.y + (py - cy0) * 0.3;   // shoulder follows a little
+          const dx = px - shx, dy = py - shy;
+          const k = s.rub;
+          ax += (shx - ax) * k; ay += (shy - ay) * k;
+          rot += (Math.atan2(-dx, dy) * 180 / Math.PI - rot) * k;
+          len += (Math.hypot(dx, dy) / 104 - 1) * k;
+        }
+        p.g.setAttribute('transform',
+          `translate(${f(ax)} ${f(ay)}) rotate(${f(rot)}) scale(${f(0.85 + 0.15 * Math.abs(c))} ${f(len)})`);
+        p.claws.style.opacity = fade(c);
+      } else {
+        place(p.g, x, p.y, Math.max(Math.abs(c), p.minS));
+      }
+      (c >= 0 ? fr : bk).push({ g: p.g, z: c });
+    }
+    order(back, bk.sort((a, b) => a.z - b.z).map(o => o.g));
+    order(front, fr.sort((a, b) => a.z - b.z).map(o => o.g));
+  }
+
+  // ---------- Behaviour: one angle (base), optional sway, tweens, drag + inertia ----------
+  const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced = rmq.matches;
+  let base = 0, amp = 0, rubOn = !reduced;
+  let mode = 'idle', anim = null, vel = 0, landT = -1e9, raf = 0, fixedPhase = null;
+
+  const norm = t => { t = ((t % TAU) + TAU) % TAU; return t > Math.PI ? t - TAU : t; };
+
+  function tweenTo(to, dur, ease, hop) {
+    mode = 'tween';
+    anim = { from: base, to, start: performance.now(), dur: reduced ? Math.min(dur, 280) : dur, ease, hop: hop && !reduced };
+    kick();
+  }
+  const spin = () => tweenTo(base + TAU, 1100, easeInOutCubic, true);
+  const faceFront = () => tweenTo(Math.round(base / TAU) * TAU, 450, easeOutCubic, false);
+
+  const readout = $('readout'), slider = $('angle');
+  let sliding = false;
+  const sideName = d => d < 45 || d >= 315 ? 'front' : d < 135 ? 'turned right' : d < 225 ? 'back' : 'turned left';
+
+  function tick(now) {
+    raf = 0;
+    const rubTarget = rubOn && !reduced && mode === 'idle' ? 1 : 0;
+    amp += (rubTarget - amp) * 0.08;
+    if (Math.abs(amp - rubTarget) < 0.002) amp = rubTarget;
+
+    let hop = 0, sx = 1, sy = 1;
+    if (mode === 'tween') {
+      const p = clamp((now - anim.start) / anim.dur, 0, 1);
+      base = anim.from + (anim.to - anim.from) * anim.ease(p);
+      if (anim.hop) {
+        const k = Math.sin(Math.PI * p);
+        hop = -k * 32; sy = 1 + 0.05 * k; sx = 1 - 0.03 * k;
+      }
+      if (p >= 1) { base = norm(anim.to); if (anim.hop) landT = now; mode = 'idle'; anim = null; }
+    } else if (mode === 'coast') {
+      base += vel; vel *= 0.92;
+      if (Math.abs(vel) < 0.004) faceFront();
+    }
+    const lk = (now - landT) / 280;
+    if (lk >= 0 && lk < 1) { const q = Math.sin(Math.PI * lk) * (1 - lk); sy *= 1 - 0.12 * q; sx *= 1 + 0.08 * q; }
+
+    // belly rub: body stays planted and facing front; only paws circle, with a tiny
+    // torso give and head bob as the paws push. Fades out when the bear is turned away.
+    const r = amp * clamp((Math.cos(base) - 0.5) * 2, 0, 1);
+    const ph = fixedPhase !== null ? fixedPhase * TAU : now / 1100 * TAU;
+    const theta = base - r * 0.07 * Math.cos(ph);
+    render(theta, {
+      hop: hop - r * 2.5 * (0.5 + 0.5 * Math.sin(ph * 2)),
+      lean: 0,
+      sx, sy,
+      rub: r, ph,
+    });
+
+    const deg = Math.round(((theta * 180 / Math.PI) % 360 + 360) % 360) % 360;
+    readout.textContent = `θ ${deg}° · ${sideName(deg)}`;
+    if (!sliding) slider.value = deg;
+
+    if (mode !== 'idle' || amp > 0 || rubTarget > 0 || lk < 1) raf = requestAnimationFrame(tick);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+
+  // pointer: drag to turn, tap to spin
+  const stage = $('stage');
+  let lastX = 0, moved = 0, dragging = false;
+  stage.addEventListener('pointerdown', e => {
+    dragging = true; lastX = e.clientX; moved = 0; vel = 0;
+    mode = 'drag'; anim = null; stage.setPointerCapture(e.pointerId); kick();
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
+    base += dx * 0.012; vel = vel * 0.5 + dx * 0.012 * 0.5;
+  });
+  const endDrag = () => {
+    if (!dragging) return; dragging = false;
+    if (moved < 5) spin(); else { mode = 'coast'; kick(); }
+  };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('keydown', e => {
+    const step = Math.PI / 6;
+    if (e.key === 'ArrowRight') tweenTo(base + step, 220, easeOutCubic, false);
+    else if (e.key === 'ArrowLeft') tweenTo(base - step, 220, easeOutCubic, false);
+    else if (e.key === ' ' || e.key === 'Enter') spin();
+    else if (e.key === 'Home') faceFront();
+    else return;
+    e.preventDefault();
+  });
+
+  $('spinBtn').onclick = spin;
+  $('frontBtn').onclick = faceFront;
+  const rubBtn = $('rubBtn');
+  const setRub = on => { rubOn = on; rubBtn.setAttribute('aria-pressed', String(on)); kick(); };
+  rubBtn.onclick = () => setRub(!rubOn);
+  slider.addEventListener('pointerdown', () => sliding = true);
+  slider.addEventListener('pointerup', () => sliding = false);
+  slider.addEventListener('input', () => {
+    setRub(false); mode = 'idle'; anim = null;
+    base = norm(slider.value * Math.PI / 180); kick();
+  });
+  rmq.addEventListener('change', e => { reduced = e.matches; if (reduced) setRub(false); kick(); });
+
+  // ---------- Customisation + persistence ----------
+  const KEY = 'sidekick.avatar.v1';
+  const FURS = { Tangerine: '#F5883A', Honey: '#E7AE4A', Cocoa: '#9A6A4F', Berry: '#E56C8F', Sky: '#5FA6E6', Mint: '#4FBE9C', Slate: '#5C6370' };
+  const HATS = { Leaf: '#5DBB63', Cherry: '#E2504C', Ocean: '#3F7FD8', Sun: '#F2C230', Grape: '#8C6AD8' };
+  const FACES = { smile: 'Smile', joy: 'Joy', wow: 'Wow', sleepy: 'Sleepy' };
+  const DEFAULT = { fur: '#F5883A', face: 'smile', hat: true, hatColor: '#5DBB63', glasses: false };
+
+  let cfg = { ...DEFAULT };
+  try { cfg = { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (_) {} };
+
+  function apply() {
+    svg.style.setProperty('--fur', cfg.fur);
+    svg.style.setProperty('--hat', cfg.hatColor);
+    svg.dataset.face = cfg.face;
+    svg.dataset.hat = String(cfg.hat);
+    svg.dataset.glasses = String(cfg.glasses);
+    $('hatSwatches').style.opacity = cfg.hat ? 1 : .4;
+  }
+
+  function radios(container, name, options, current, onPick, swatch) {
+    container.innerHTML = '';
+    Object.entries(options).forEach(([label, value], i) => {
+      const val = swatch ? value : label, text = swatch ? label : value;
+      const id = `${name}-${i}`;
+      const input = Object.assign(document.createElement('input'), { type: 'radio', name, id, value: val, checked: val === current });
+      const lab = document.createElement('label');
+      lab.htmlFor = id;
+      if (swatch) { lab.style.setProperty('--c', val); lab.title = text; lab.innerHTML = `<span class="sr">${text}</span>`; }
+      else lab.textContent = text;
+      input.addEventListener('change', () => { onPick(val); apply(); save(); });
+      container.append(input, lab);
+    });
+  }
+  radios($('furSwatches'), 'fur', FURS, cfg.fur, v => cfg.fur = v, true);
+  radios($('hatSwatches'), 'hatc', HATS, cfg.hatColor, v => cfg.hatColor = v, true);
+  radios($('faceSeg'), 'face', FACES, cfg.face, v => cfg.face = v, false);
+  $('hatChk').checked = cfg.hat;
+  $('glassesChk').checked = cfg.glasses;
+  $('hatChk').onchange = e => { cfg.hat = e.target.checked; apply(); save(); };
+  $('glassesChk').onchange = e => { cfg.glasses = e.target.checked; apply(); save(); };
+
+  // ?angle=90 freezes the bear at an angle; ?phase=0.25 freezes the belly rub (handy for checking poses)
+  const qs = new URLSearchParams(location.search);
+  const qa = qs.get('angle');
+  if (qa !== null) { base = norm(+qa * Math.PI / 180); rubOn = false; }
+  if (qs.get('phase') !== null) { fixedPhase = +qs.get('phase'); amp = 1; }
+
+  apply();
+  setRub(rubOn);
+  kick();
+})();
+</script>
+</body>
+</html>

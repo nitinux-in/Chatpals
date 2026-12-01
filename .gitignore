@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Reference animations and reference-derived images: other artists' work, kept local only
+Ref/
+case-study/images/01-ref-bear-frames.png
+case-study/images/05-ref-dino-frames.png
+case-study/images/06-ref-cat-frames.png
+case-study/images/07-ref-dog-frames.png
+case-study/images/27-ref-cat-palette-inspiration.png
+
+# Screenshots that show personal account details or the personal browser
+case-study/images/23-user-toolbar-icon-too-small.png
+case-study/images/33-user-bug-pal-over-modal.jpg
+case-study/images/37-user-popup-v2-in-browser.png
+
+# Build output (recreate with extension/build.sh and the zip step in store/listing.md)
+store/*.zip
+
+# Local editor / Claude settings
+.claude/settings.local.json

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Welcome to Chatpals</title>
+<link rel="stylesheet" href="pages.css" />
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="brand"><img src="../icons/icon48.png" alt="" width="32" height="32" /> Chatpals</div>
+    <h1>Meet your Chatpals</h1>
+    <p>A little pal that sits on your chat box and reacts as you chat.</p>
+    <div class="pals" id="pals"></div>
+  </section>
+
+  <section class="card">
+    <h2>Get started</h2>
+    <ol class="steps">
+      <li>Pin Chatpals: click <b>🧩</b> in Chrome’s toolbar, then the pin.</li>
+      <li>Open ChatGPT, Gemini, Claude or another AI chat.</li>
+      <li>Click the Chatpals icon to pick and style your pal.</li>
+    </ol>
+  </section>
+
+  <section class="card warning">
+    <h2>Your privacy</h2>
+    <ul class="checks">
+      <li>Stays on your device</li>
+      <li>Never saves your chats</li>
+      <li>No account, tracking or ads</li>
+    </ul>
+    <details class="why">
+      <summary>Why does Chrome say it can “read and change your data”?</summary>
+      <p>Chrome shows this for any extension that draws on a website. Chatpals uses it only to find the chat box, see when a reply starts and ends, and spot a few keywords in what you send to guess the task. All of it happens on your device, in the moment.</p>
+    </details>
+    <p class="small"><a href="privacy.html">Privacy policy</a></p>
+  </section>
+</main>
+<script src="../lib/engine.js"></script>
+<script src="../lib/tasks.js"></script>
+<script src="../lib/bear.js"></script>
+<script src="../lib/dino.js"></script>
+<script src="../lib/cat.js"></script>
+<script src="../lib/dog.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>

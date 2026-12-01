@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sidekick Gallery</title>
+<style>
+  :root { --bg: #F7F3EE; --panel: #FFFFFF; --ink: #24201D; --muted: #76695F; --line: #E8DFD6; --stage: #FBF7F2;
+    --sk-bubble-bg: #FFFFFF; --sk-bubble-ink: #24201D; --sk-bubble-line: #E3D8CE; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #1B1816; --panel: #262120; --ink: #F3ECE6; --muted: #B0A297; --line: #3A322E; --stage: #2D2724;
+      --sk-bubble-bg: #423934; --sk-bubble-ink: #F7F0EA; --sk-bubble-line: #564B45; }
+  }
+  :root[data-theme="dark"] { --bg: #1B1816; --panel: #262120; --ink: #F3ECE6; --muted: #B0A297; --line: #3A322E; --stage: #2D2724;
+    --sk-bubble-bg: #423934; --sk-bubble-ink: #F7F0EA; --sk-bubble-line: #564B45; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .sub a { color: inherit; }
+  .char { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 16px; }
+  .char h2 { font-size: 16px; margin: 0; }
+  .char p { color: var(--muted); margin: 2px 0 12px; }
+  .row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 900px) { .row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  figure { margin: 0; }
+  .cell { background: var(--stage); border-radius: 12px; aspect-ratio: 1; display: grid; place-items: center; padding: 34px 8px 8px; }
+  .cell .sk-bubble { font-size: 12px; padding: 5px 9px; }
+  .cell svg { width: 100%; height: 100%; overflow: visible; }
+  figcaption { font-weight: 600; text-transform: capitalize; margin-top: 6px; font-size: 13px; }
+  figcaption span { display: block; font-weight: 400; text-transform: none; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sidekick Gallery</h1>
+  <p class="sub">Every sidekick in every state, all playing at once. One-off states (complete, interrupted) replay on a loop here. To customise them, open the <a href="index.html">Studio</a>; your saved colours and accessories show up here too.</p>
+  <div id="list"></div>
+</main>
+<script src="engine.js"></script>
+<script src="tasks.js"></script>
+<script src="bear.js"></script>
+<script src="dino.js"></script>
+<script src="cat.js"></script>
+<script src="dog.js"></script>
+<script>
+(() => {
+  const S = window.Sidekick;
+  let saved = { configs: {} };
+  try { saved = { ...saved, ...JSON.parse(localStorage.getItem('sidekick.studio.v1') || '{}') }; } catch (_) {}
+
+  S.order.forEach(id => {
+    const def = S.characters[id];
+    const sec = document.createElement('section');
+    sec.className = 'char';
+    sec.innerHTML = `<h2>${def.name} the ${def.species.toLowerCase()}</h2><p>${def.trait}</p><div class="row"></div>`;
+    document.getElementById('list').appendChild(sec);
+    S.STATES.forEach(state => {
+      const fig = document.createElement('figure');
+      fig.innerHTML = `<div class="cell" role="img" aria-label="${def.name}, ${state}"></div><figcaption>${state}<span>${def.notes[state]}</span></figcaption>`;
+      sec.querySelector('.row').appendChild(fig);
+      const a = new S.Avatar(fig.querySelector('.cell'), def, (saved.configs || {})[id]);
+      // one-off states hand back to idle when done; replay them after a short pause
+      a.onState = s => {
+        if (s !== state) { a.say(null); setTimeout(() => a.setState(state), 700); }
+        else a.say(S.line(def, state), Infinity);
+      };
+      a.setState(state);
+      a.say(S.line(def, state), Infinity);
+    });
+  });
+})();
+</script>
+</body>
+</html>

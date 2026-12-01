@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Chatpals</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="bar">
+      <img src="../icons/icon48.png" alt="" width="22" height="22" />
+      <span class="title">Chatpals</span>
+      <button class="close" id="close" type="button" aria-label="Close" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="stage" id="stage" role="img"></div>
+    <div class="meta">
+      <span class="name" id="palName"></span>
+      <button class="play" id="play" type="button" aria-label="Play a preview of the reactions">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-stop" d="M7 7h10v10H7z"/></svg>
+        <span>Play</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="picker" id="picker" role="radiogroup" aria-label="Choose your pal"></section>
+
+  <label class="pause" id="pauseRow" hidden>
+    <span>Pause in this chat</span>
+    <input type="checkbox" class="switch" id="pause" />
+  </label>
+
+  <div class="list">
+    <details class="acc" name="settings">
+      <summary><span>Look</span><span class="val" id="lookVal"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div class="acc-body" id="options"></div>
+    </details>
+    <details class="acc" name="settings">
+      <summary><span>Size</span><span class="val" id="sizeVal"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div class="acc-body"><div class="segmented" id="sizes" role="radiogroup" aria-label="Pal size"></div></div>
+    </details>
+    <details class="acc" name="settings">
+      <summary><span>Sites</span><span class="val" id="sitesVal"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div class="acc-body"><div class="sites" id="sites"></div></div>
+    </details>
+    <details class="acc" name="settings">
+      <summary><span>Privacy</span><span class="val">On your device</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div class="acc-body">
+        <ul class="promises">
+          <li>Stays on your device</li>
+          <li>Never saves your chats</li>
+          <li>No account, tracking or ads</li>
+        </ul>
+        <a class="more" href="../pages/privacy.html" target="_blank" rel="noopener">How it works</a>
+      </div>
+    </details>
+  </div>
+
+  <script src="../lib/engine.js"></script>
+  <script src="../lib/tasks.js"></script>
+  <script src="../lib/bear.js"></script>
+  <script src="../lib/dino.js"></script>
+  <script src="../lib/cat.js"></script>
+  <script src="../lib/dog.js"></script>
+  <script src="../content/settings.js"></script>
+  <script src="../content/adapters.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

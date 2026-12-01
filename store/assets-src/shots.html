@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Chatpals store images</title>
+<!-- Source for the Chrome Web Store images. Render with ?shot=1..5 (1280x800) or ?shot=tile (440x280). -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, -apple-system, sans-serif; color: #1D2132; }
+  .frame { width: 1280px; height: 800px; position: relative; overflow: hidden; }
+  .navy { color: #fff; background: radial-gradient(120% 95% at 50% 115%, #3A58A6 0%, #1B2E66 52%, #0E1736 100%); }
+  .cream { background: #F6F3EC; }
+  h1 { margin: 0; font-size: 64px; line-height: 1.05; letter-spacing: -1px; font-weight: 800; }
+  h2 { margin: 0; font-size: 52px; line-height: 1.08; letter-spacing: -.8px; font-weight: 800; }
+  .sub { font-size: 24px; line-height: 1.4; opacity: .8; margin-top: 16px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 800; font-size: 24px; }
+  .brand img { width: 44px; height: 44px; border-radius: 11px; }
+  .pal { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+  .pal svg { width: 100%; height: 100%; overflow: visible; }
+  .sk-bubble { font-size: 20px !important; padding: 9px 15px !important; border-radius: 18px 18px 18px 6px !important; max-width: 300px !important;
+    box-shadow: 0 6px 18px rgba(0,0,0,.14) !important; }
+  .sk-bubble { transition: none !important; opacity: 1 !important; transform: translate(0,-100%) !important; }
+  .label { text-align: center; font-weight: 800; font-size: 22px; margin-top: 10px; }
+  .hint { text-align: center; font-size: 16px; opacity: .65; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .yellow { color: #FFC93C; }
+  :root { --sk-bubble-bg: #fff; --sk-bubble-ink: #1D2132; --sk-bubble-line: transparent; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="../../poc/sidekicks/engine.js"></script>
+<script src="../../poc/sidekicks/tasks.js"></script>
+<script src="../../poc/sidekicks/bear.js"></script>
+<script src="../../poc/sidekicks/dino.js"></script>
+<script src="../../poc/sidekicks/cat.js"></script>
+<script src="../../poc/sidekicks/dog.js"></script>
+<script src="shots.js"></script>
+</body>
+</html>
