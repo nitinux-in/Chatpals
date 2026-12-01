@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chatpals",
   "version": "0.1.0",
-  "description": "A little pal you design yourself that sits on your chat prompt bar and reacts as you type, send and get replies. Works with ChatGPT, Gemini, Claude, Copilot, Perplexity, DeepSeek, Le Chat and Grok.",
+  "description": "A little pal you design that sits on your AI chat box and reacts as you chat. Private by design: nothing leaves your computer.",
   "permissions": [
     "storage"
   ],

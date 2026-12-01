@@ -1,7 +1,7 @@
 # Chatpals: Chrome Web Store submission text
 
 Copy each block into the matching field in the Chrome Web Store Developer Dashboard.
-Fill in the two placeholders first: **[your support email]** and **[privacy policy URL]**.
+Support email: nitinux.in@gmail.com · Privacy policy: https://github.com/nitinux-in/Chatpals/blob/main/PRIVACY.md
 
 ---
 
@@ -49,7 +49,7 @@ Chrome will say Chatpals can "read and change your data" on these chat sites. Ch
 Chatpals is an independent project and is not affiliated with OpenAI, Google, Anthropic, Microsoft, Perplexity, DeepSeek, Mistral or xAI.
 
 **Support / contact email**
-[your support email]
+nitinux.in@gmail.com
 
 ---
 
@@ -85,14 +85,10 @@ Leave every category unchecked:
 - I do not use or transfer user data to determine creditworthiness or for lending purposes
 
 **Privacy policy URL**
-[privacy policy URL]
+https://github.com/nitinux-in/Chatpals/blob/main/PRIVACY.md
 
 ---
 
 ## Hosting the privacy policy
 
-The store needs a public web address for the policy. The page is already written: `extension/pages/privacy.html` (it also opens from the Privacy section inside the extension).
-
-Easiest free option: create a public GitHub repository, upload `privacy.html` and `pages.css` from `extension/pages/`, and turn on GitHub Pages in the repository settings. The address will look like `https://<your-username>.github.io/<repo>/privacy.html`. Paste that into the field above.
-
-Before publishing, replace **[your support email]** inside `privacy.html` too.
+The policy is public at https://github.com/nitinux-in/Chatpals/blob/main/PRIVACY.md (the repository's `PRIVACY.md`, which GitHub shows as a readable page). The same text ships inside the extension at `extension/pages/privacy.html`. If you change one, change the other.
