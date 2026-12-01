@@ -1,7 +1,7 @@
 # Chatpals: Chrome Web Store submission text
 
 Copy each block into the matching field in the Chrome Web Store Developer Dashboard.
-Support email: nitinux.in@gmail.com · Privacy policy: https://github.com/nitinux-in/Chatpals/blob/main/PRIVACY.md
+Support email: nitinux.in@gmail.com · Privacy policy: https://nitinux-in.github.io/Chatpals/extension/pages/privacy.html
 
 ---
 
@@ -85,10 +85,12 @@ Leave every category unchecked:
 - I do not use or transfer user data to determine creditworthiness or for lending purposes
 
 **Privacy policy URL**
-https://github.com/nitinux-in/Chatpals/blob/main/PRIVACY.md
+https://nitinux-in.github.io/Chatpals/extension/pages/privacy.html
 
 ---
 
 ## Hosting the privacy policy
 
-The policy is public at https://github.com/nitinux-in/Chatpals/blob/main/PRIVACY.md (the repository's `PRIVACY.md`, which GitHub shows as a readable page). The same text ships inside the extension at `extension/pages/privacy.html`. If you change one, change the other.
+The policy is served by GitHub Pages at https://nitinux-in.github.io/Chatpals/extension/pages/privacy.html (Pages is set to deploy from `main`, root folder). It's the same file that ships inside the extension, so there's only one copy to keep up to date. `PRIVACY.md` in the repo is a readable copy for people browsing GitHub.
+
+Don't use the `github.com/.../blob/...` link for the store: GitHub refuses automated checkers there, and the store reports it as "not reachable".
