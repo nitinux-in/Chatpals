@@ -96,7 +96,7 @@
       <div>
         <h2>Private <span class="yellow">by design</span></h2>
         <div style="margin-top:36px">${check('Stays on your device')}${check('Never saves your chats')}${check('No account, tracking or ads')}</div>
-        <div class="sub" style="margin-top:40px;font-size:20px">Works with ChatGPT, Gemini, Claude, Copilot, Perplexity, DeepSeek, Le Chat and Grok.</div>
+        <div class="sub" style="margin-top:40px;font-size:20px">Works on popular AI chat websites.</div>
       </div>
       <div class="pal" id="p1" style="height:640px;padding-top:110px;align-self:end"></div>
     </div>`);

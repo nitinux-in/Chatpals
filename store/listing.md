@@ -1,6 +1,8 @@
 # Chatpals: Chrome Web Store submission text
 
 Copy each block into the matching field in the Chrome Web Store Developer Dashboard.
+
+**Rule learned from the first review:** don't list AI product names in the description or images. Google rejected v0.1.0 for "excessive keywords" over a list of eight brand names. Keep the full site list on the homepage (README) instead.
 Support email: nitinux.in@gmail.com · Privacy policy: https://nitinux-in.github.io/Chatpals/extension/pages/privacy.html
 
 ---
@@ -20,12 +22,7 @@ Fun (or Productivity)
 
 Meet Chatpals: a tiny companion that lives on the chat box of your favourite AI assistant.
 
-Pick a pal, dress it up, and it reacts while you chat:
-• It notices when you start typing
-• It heads off to work when you send a message
-• It gets busy while the reply is written: typing, painting, digging, depending on the task
-• It celebrates when the reply is done
-• It looks startled if you press Stop
+Pick a pal, dress it up, and it reacts while you chat. It notices when you start typing, gets busy while the reply is being written, celebrates when it's done, and looks a little startled if you press Stop.
 
 FOUR PALS, EACH WITH A PERSONALITY
 • Bruno the bear: cozy and unhurried
@@ -35,8 +32,7 @@ FOUR PALS, EACH WITH A PERSONALITY
 
 Change colours, accessories and size, or pause your pal on any conversation.
 
-WORKS WITH
-ChatGPT, Gemini, Claude, Copilot, Perplexity, DeepSeek, Le Chat and Grok.
+Chatpals works on popular AI chat websites. The full list is on the Chatpals homepage.
 
 PRIVATE BY DESIGN
 • Nothing leaves your computer. Chatpals has no internet connection of its own.
@@ -44,9 +40,9 @@ PRIVATE BY DESIGN
 • It never saves your chats.
 
 ABOUT CHROME'S PERMISSION WARNING
-Chrome will say Chatpals can "read and change your data" on these chat sites. Chrome shows this for any extension that draws something on a website. Chatpals uses it only to find the chat box, see when a reply starts and finishes, and notice a few keywords in what you send to guess the kind of task. All of that happens on your device and is never stored or sent.
+Chrome will say Chatpals can "read and change your data" on the chat sites it supports. Chrome shows this for any extension that draws something on a website. Chatpals uses it only to find the chat box, see when a reply starts and finishes, and notice a few keywords in what you send to guess the kind of task. All of that happens on your device and is never stored or sent.
 
-Chatpals is an independent project and is not affiliated with OpenAI, Google, Anthropic, Microsoft, Perplexity, DeepSeek, Mistral or xAI.
+Chatpals is an independent project and isn't affiliated with any AI chat provider.
 
 **Support / contact email**
 nitinux.in@gmail.com
